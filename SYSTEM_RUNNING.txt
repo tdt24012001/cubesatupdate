@@ -1,0 +1,142 @@
+================================================================================
+                    HỆTHỐNG VỆ TINH CUBESAT HOÀN CHỈNH
+                       HƯỚNG DẪN CHẠY HỆ THỐNG
+================================================================================
+
+BƯỚC 1: WEB DASHBOARD (ĐÃ CHẠY SẴN)
+================================================================================
+Web Dashboard đang chạy tại: http://localhost:3000
+
+✓ Giao diện Ground Control Station (GCS) hoàn chỉnh
+✓ Điều khiển antenna servo
+✓ Xem dữ liệu telemetry
+✓ Kết nối WebSocket
+
+
+BƯỚC 2: CHỌN PHẦN CỨNG
+================================================================================
+Có 2 lựa chọn:
+
+A) ESP32 + WiFi (Khuyên dùng - điều khiển từ xa)
+B) Arduino UNO + USB Serial (Đơn giản - test nhanh)
+
+
+BƯỚC 3: CÀI ĐẶT ARDUINO IDE
+================================================================================
+1. Tải: https://www.arduino.cc/en/software
+2. Cài xong, mở Arduino IDE
+
+
+BƯỚC 4: LỰA CHỌN A - ESP32 + WiFi (Khuyên dùng)
+================================================================================
+
+4A. Cài Board ESP32
+   - File > Preferences
+   - Dán vào "Additional boards manager URLs":
+     https://dl.espressif.com/dl/package_esp32_index.json
+   - Tools > Board Manager > Tìm "ESP32" > Install
+
+4B. Cài Thư Viện (Tools > Manage Libraries)
+   - WebSockets (Markus Sattler)
+   - ESP32Servo (Kevin Harrington)
+   - Adafruit MPU6050
+   - Adafruit BMP280 Library
+   - ArduinoJson
+
+4C. Kết Nối Phần Cứng
+   - Servo Signal (Orange) → GPIO 13
+   - Servo VCC (Red) → 5V
+   - Servo GND (Brown) → GND
+
+4D. Upload Code
+   - Copy từ: esp32-firmware/WORKING_SIMPLE.ino
+   - Sửa dòng 16-17 (WiFi credentials):
+     const char* WIFI_SSID = "TÊN_WIFI_CỦA_BẠN";
+     const char* WIFI_PASSWORD = "MẬT_KHẨU";
+   - Tools > Board: ESP32 Dev Module
+   - Tools > Port: COM3 (hoặc port của bạn)
+   - Upload (Ctrl+U)
+
+4E. Lấy IP ESP32
+   - Tools > Serial Monitor (115200 baud)
+   - Xem dòng: "[WIFI] WebSocket: ws://192.168.1.100:81"
+   - Ghi lại IP này
+
+4F. Kết Nối GCS
+   - Mở: http://localhost:3000
+   - Nhập: ws://192.168.1.100:81 (thay IP của bạn)
+   - Click Connect
+
+
+BƯỚC 4 (ALT): LỰA CHỌN B - Arduino UNO + USB (Đơn giản)
+================================================================================
+
+4B. Kết Nối Phần Cứng
+   - Servo Signal (Orange) → Pin 9
+   - Servo VCC (Red) → 5V
+   - Servo GND (Brown) → GND
+
+4C. Upload Code
+   - Copy từ: arduino-firmware/antenna_control.ino
+   - Tools > Board: Arduino UNO
+   - Tools > Port: COM3
+   - Upload
+
+4D. Gửi Lệnh Qua Serial Monitor
+   - Tools > Serial Monitor (115200 baud)
+   - Gửi: DEPLOY (antenna quay 90 độ)
+   - Gửi: RETRACT (antenna quay 0 độ)
+   - Gửi: SET:45 (quay 45 độ)
+
+
+BƯỚC 5: ĐIỀU KHIỂN ANTENNA TỪ WEB
+================================================================================
+1. Mở Dashboard: http://localhost:3000
+2. Nhập WebSocket URL hoặc COM port
+3. Click Connect
+4. Kéo slider hoặc nhấn Deploy/Retract
+5. Servo quay theo lệnh!
+
+
+KHẮC PHỤC LỖI
+================================================================================
+
+Lỗi: ESP32 không kết nối WiFi
+→ Kiểm tra mật khẩu WiFi
+→ Thử AP mode: nếu WiFi fail, ESP32 tự tạo AP "CubeSat-AP"
+
+Lỗi: Servo không quay
+→ Kiểm tra GPIO 13 nối chính xác
+→ Kiểm tra điện áp 5V đủ không
+→ Test lệnh DEPLOY trực tiếp qua Serial Monitor
+
+Lỗi: Không kết nối Dashboard
+→ Kiểm tra IP ESP32 đúng
+→ Bỏ "ws://" và "http://" ở đầu, chỉ nhập số IP
+
+
+CẤU TRÚC TỆP TIN
+================================================================================
+esp32-firmware/
+  ├─ WORKING_SIMPLE.ino ............ Firmware ESP32 (đơn giản)
+  ├─ cubesat_full_firmware.ino ...... Firmware ESP32 (đầy đủ)
+  └─ simple_test.ino ............... Firmware test servo
+
+arduino-firmware/
+  ├─ antenna_control.ino ........... Code Arduino UNO
+  └─ antenna_control_wifi.ino ....... Code Arduino + WiFi Shield
+
+Web GCS: http://localhost:3000
+
+
+THÀNH CÔNG!
+================================================================================
+Nếu bạn thấy antenna quay được từ web dashboard → Hoàn tất!
+
+Giờ bạn có thể:
+- Điều khiển antenna từ xa qua mạng WiFi
+- Xem dữ liệu sensor (IMU, áp suất, nhiệt độ)
+- Ghi log toàn bộ dữ liệu telemetry
+- Deploy/retract antenna trên vệ tinh!
+
+================================================================================

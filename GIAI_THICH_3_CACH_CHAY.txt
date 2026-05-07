@@ -1,0 +1,224 @@
+HƯỚNG DẪN CHI TIẾT 3 CÁCH CHẠY HỆ THỐNG CUBESAT
+================================================
+
+CÁCH 1: WEB DASHBOARD (Đã chạy sẵn - Không cần làm gì)
+======================================================
+
+Mô tả:
+- Đây là giao diện web hiển thị thông tin từ satellites
+- Chạy trên trình duyệt, kết nối qua mạng
+- Là bộ điều khiển trung tâm (Ground Control Station)
+
+Trạng thái hiện tại:
+- Code: app/page.tsx, components/gcs/*
+- Đã chạy sẵn trên http://localhost:3000
+- Chỉ cần mở trình duyệt vào http://localhost:3000
+
+Cách sử dụng:
+1. Mở Firefox hoặc Chrome
+2. Truy cập: http://localhost:3000
+3. Bạn sẽ thấy:
+   - Connection Form (phần kết nối)
+   - Status Panel (trạng thái)
+   - IMU Panel (dữ liệu cảm biến)
+   - Telemetry Grid (bảng dữ liệu)
+   - Charts (biểu đồ)
+   - Packet Log (log dữ liệu)
+
+Ưu điểm:
+- Giao diện đẹp, dễ dùng
+- Thể hiện dữ liệu trực quan
+- Không cần download hay cài gì thêm
+
+Nhược điểm:
+- Cần ESP32/Arduino để có dữ liệu
+- Chỉ là client nhận dữ liệu, không tự phát
+
+
+CÁCH 2: ESP32 + WiFi (Khuyên dùng - Toàn diện)
+===============================================
+
+Mô tả:
+- Là server của hệ thống
+- Kết nối WiFi, mở WebSocket server
+- Điều khiển servo + gửi dữ liệu về web
+- Là "não" của vệ tinh
+
+Phần cứng cần:
+- ESP32 DevKit (microcontroller mạnh)
+- Servo SG90 (động cơ quay antenna)
+- Cáp USB để lập trình
+- WiFi router (để kết nối)
+
+Kết nối phần cứng:
+  ESP32 Pin      Servo SG90
+  =========      ==========
+  GPIO 13  ----> Signal (Orange)
+  5V       ----> VCC (Red)
+  GND      ----> GND (Brown)
+
+Các bước upload:
+1. Tải Arduino IDE: https://www.arduino.cc/en/software
+
+2. Cài ESP32 boards:
+   - File > Preferences
+   - Additional Boards Manager URLs: 
+     https://dl.espressif.com/dl/package_esp32_index.json
+   - Tools > Board Manager > Tìm "esp32" > Install
+
+3. Cài thư viện:
+   Tools > Manage Libraries, tìm và Install:
+   - WebSockets (Markus Sattler)
+   - ESP32Servo (Kevin Harrington)
+
+4. Mở code:
+   - File > Open > esp32-firmware/WORKING_SIMPLE.ino
+
+5. Sửa WiFi (rất quan trọng):
+   Dòng 16-17:
+   const char* WIFI_SSID = "TEN_WIFI_CUA_BAN";
+   const char* WIFI_PASSWORD = "MAT_KHAU_WIFI";
+   
+   Thay "TEN_WIFI_CUA_BAN" bằng tên WiFi nhà bạn
+   Thay "MAT_KHAU_WIFI" bằng mật khẩu WiFi nhà bạn
+
+6. Upload:
+   - Kết nối ESP32 qua cáp USB
+   - Tools > Board: ESP32 Dev Module
+   - Tools > Port: COM3 (hoặc port của bạn)
+   - Sketch > Upload (hoặc Ctrl+U)
+   - Chờ "Leaving... Hard resetting via RTS pin..."
+
+7. Kiểm tra:
+   - Tools > Serial Monitor (115200 baud)
+   - Sẽ thấy:
+     * [WIFI] Connecting to TEN_WIFI_CUA_BAN...
+     * [WIFI] Connected!
+     * [WIFI] IP: 192.168.1.100
+     * [WEBSOCKET] Server started on port 81
+
+8. Kết nối web:
+   - Mở http://localhost:3000
+   - Connection Form: Nhập ws://192.168.1.100:81
+   - Click "Connect"
+   - Nếu thành công sẽ hiện "Connected"
+
+9. Điều khiển:
+   - Kéo slider Antenna Control
+   - Servo sẽ quay trên ESP32
+
+Ưu điểm:
+- Hoàn chỉnh nhất
+- WiFi nên có thể điều khiển từ xa
+- Dữ liệu truyền liên tục
+- Servo quay mượt
+
+Nhược điểm:
+- Phức tạp hơn
+- Cần WiFi router
+- Cần nhiều phần cứng
+
+
+CÁCH 3: ARDUINO UNO + USB (Đơn giản nhất)
+==========================================
+
+Mô tả:
+- Arduino là microcontroller đơn giản
+- Kết nối qua USB với máy tính
+- Chỉ điều khiển servo qua Serial Monitor
+- Không có WiFi, chỉ qua dây USB
+
+Phần cứng cần:
+- Arduino UNO
+- Servo SG90
+- Cáp USB Arduino
+- 2 Jump wires
+
+Kết nối phần cứng:
+  Arduino Pin    Servo SG90
+  ===========    ==========
+  Pin 9    ----> Signal (Orange)
+  5V       ----> VCC (Red)
+  GND      ----> GND (Brown)
+
+Các bước upload:
+1. Tải Arduino IDE: https://www.arduino.cc/en/software
+
+2. Arduino IDE mặc định đã hỗ trợ Arduino UNO
+   (không cần cài thêm boards)
+
+3. Mở code:
+   - File > Open > arduino-firmware/antenna_control.ino
+
+4. Upload:
+   - Kết nối Arduino qua cáp USB
+   - Tools > Board: Arduino UNO
+   - Tools > Port: COM3 (hoặc port của bạn)
+   - Sketch > Upload (hoặc Ctrl+U)
+   - Chờ "Done uploading"
+
+5. Kiểm tra:
+   - Tools > Serial Monitor (115200 baud)
+   - Sẽ thấy: "[SERVO] Ready for commands"
+
+6. Gửi lệnh:
+   - Gõ lệnh vào Serial Monitor rồi nhấn Enter:
+   
+   DEPLOY   - Servo quay 90 độ (mở antenna)
+   RETRACT  - Servo quay 0 độ (đóng antenna)
+   SET:45   - Servo quay 45 độ
+   STATUS   - Hiện trạng thái
+   TEST     - Kiểm tra servo
+
+Ưu điểm:
+- Đơn giản, dễ hiểu
+- Không cần WiFi
+- Nhanh test được servo
+- Chi phí rẻ
+- Code nhẹ
+
+Nhược điểm:
+- Kết nối qua USB, giới hạn khoảng cách
+- Không tích hợp với web dashboard
+- Không có dữ liệu telemetry
+- Chỉ điều khiển servo thôi
+
+
+BẢNG SO SÁNH 3 CÁCH
+===================
+
+                WEB         ESP32+WiFi    Arduino+USB
+Độ phức tạp    Rất đơn      Trung bình     Đơn giản
+Khoảng cách    Xa (WiFi)    Xa (WiFi)     Gần (USB)
+Dữ liệu        Chi tiết     Đầy đủ        Tối thiểu
+Chi phí        Không        Cao           Thấp
+Cài đặt        0 phút       30 phút       10 phút
+Điều khiển     Web UI       Web UI        Serial
+Phù hợp cho    Hiển thị     Thực tế       Test
+
+
+KHUYẾN NGHỊ
+===========
+
+Nếu muốn test nhanh: Dùng Cách 3 (Arduino UNO)
+Nếu muốn hệ thống hoàn chỉnh: Dùng Cách 2 (ESP32)
+Nếu chỉ xem dữ liệu: Dùng Cách 1 (Web - chỉ xem)
+
+
+KHẮC PHỤC SỰ CỐ
+===============
+
+Nếu upload không được:
+- Kiểm tra cáp USB tốt không
+- Xác nhận Board và Port đúng
+- Tắt phần mềm khác dùng cổng serial
+
+Nếu servo không quay:
+- Kiểm tra kết nối dây
+- Kiểm tra nguồn 5V
+- Thử SET:90 rồi SET:0
+
+Nếu WiFi không kết nối:
+- Kiểm tra SSID/Password đúng không
+- Xác nhận IP address
+- Thử restart ESP32

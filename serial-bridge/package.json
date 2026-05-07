@@ -1,0 +1,24 @@
+{
+  "name": "arduino-serial-bridge",
+  "version": "1.0.0",
+  "description": "Serial bridge between Arduino and Web Dashboard",
+  "main": "arduino-bridge.js",
+  "scripts": {
+    "start": "node arduino-bridge.js",
+    "start:windows": "node arduino-bridge.js COM3 115200 8080",
+    "start:linux": "node arduino-bridge.js /dev/ttyUSB0 115200 8080",
+    "start:mac": "node arduino-bridge.js /dev/tty.usbserial 115200 8080"
+  },
+  "keywords": [
+    "arduino",
+    "serial",
+    "websocket",
+    "bridge"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "serialport": "^12.0.0",
+    "ws": "^8.18.0"
+  }
+}

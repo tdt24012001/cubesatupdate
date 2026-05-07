@@ -1,0 +1,262 @@
+═══════════════════════════════════════════════════════════════════════════════
+CÁCH 2: ESP32 + WiFi - HƯỚNG DẪN CHI TIẾT TỪNG BƯỚC
+═══════════════════════════════════════════════════════════════════════════════
+
+MỤC TIÊU:
+- Upload code lên ESP32
+- Kết nối ESP32 với WiFi nhà
+- Kết nối Web Dashboard với ESP32
+- Điều khiển Servo SG90 qua web
+
+PHẦN CỨNG CẦN:
+1. ESP32 DevKit V1
+2. Servo SG90
+3. Cáp USB Micro (để lập trình ESP32)
+4. WiFi Router (nhà bạn)
+5. Breadboard và dây cắm (tùy chọn)
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 1: KẾT NỐI PHẦN CỨNG
+═══════════════════════════════════════════════════════════════════════════════
+
+Servo SG90 có 3 dây:
+  - Dây ORANGE (Signal) → GPIO 13 của ESP32
+  - Dây ĐỎ (VCC)       → 5V của ESP32
+  - Dây NÂU (GND)      → GND của ESP32
+
+Schema kết nối:
+┌─────────────────────────────────────────────────────────┐
+│ SERVO SG90          │  ESP32 GPIO                        │
+├─────────────────────────────────────────────────────────┤
+│ Orange (Signal)     │  GPIO 13 (chân D13)                │
+│ Red (VCC)           │  5V (chân 5V hoặc VIN)             │
+│ Brown (GND)         │  GND (chân GND)                    │
+└─────────────────────────────────────────────────────────┘
+
+⚠️ LƯU Ý QUAN TRỌNG:
+SG90 có thể tiêu thụ tới 650mA khi quay!
+- Nếu ESP32 bị reset: Dùng adapter 5V riêng cho servo
+- Chỉ chia chung GND giữa ESP32 và adapter
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 2: CÀI ĐẶT ARDUINO IDE
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Tải Arduino IDE:
+   https://www.arduino.cc/en/software
+
+2. Cài đặt (Windows/Mac/Linux)
+
+3. Mở Arduino IDE
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 3: CÀI BOARD ESP32
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Mở Arduino IDE
+
+2. File → Preferences (Ctrl+,)
+
+3. Tìm mục "Additional boards manager URLs"
+
+4. Dán URL này vào:
+   https://dl.espressif.com/dl/package_esp32_index.json
+
+5. Click OK
+
+6. Tools → Board → Boards Manager
+
+7. Tìm: "ESP32" (của Espressif Systems)
+
+8. Click Install (chờ ~2 phút)
+
+9. Đóng cửa sổ Boards Manager
+
+✓ Xong!
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 4: CÀI CÁC THƯ VIỆN
+═══════════════════════════════════════════════════════════════════════════════
+
+Mở Sketch → Include Library → Manage Libraries
+
+Tìm và cài từng cái sau:
+┌─────────────────────────────────────────────────────────┐
+│ 1. WebSockets                                           │
+│    - Tác giả: Markus Sattler                           │
+│    - Click Install                                      │
+│                                                         │
+│ 2. ESP32Servo                                           │
+│    - Tác giả: Kevin Harrington                         │
+│    - Click Install                                      │
+│                                                         │
+│ 3. ArduinoJson                                          │
+│    - Tác giả: Benoit Blanchon                          │
+│    - Click Install                                      │
+└─────────────────────────────────────────────────────────┘
+
+✓ Xong khi tất cả hiện "INSTALLED"
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 5: CHUẨN BỊ CODE
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Copy file code:
+   esp32-firmware/WORKING_SIMPLE.ino
+
+2. Mở Arduino IDE
+   File → New
+
+3. Copy toàn bộ code từ WORKING_SIMPLE.ino vào editor
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 6: SỬA WiFi CREDENTIALS
+═══════════════════════════════════════════════════════════════════════════════
+
+Tìm dòng 16-17 trong code:
+
+   const char* WIFI_SSID = "OCH 175 Tran Quoc Hoan";      // ← SỬA TÊN WIFI
+   const char* WIFI_PASSWORD = "password123";             // ← SỬA MẬT KHẨU
+
+Thay thế:
+  - "OCH 175 Tran Quoc Hoan" → tên WiFi thực của bạn
+  - "password123" → mật khẩu WiFi thực của bạn
+
+VD: Nếu WiFi bạn là "Home_WiFi" mật khẩu "123456":
+   const char* WIFI_SSID = "Home_WiFi";
+   const char* WIFI_PASSWORD = "123456";
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 7: CẤU HÌNH BOARD
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Kết nối ESP32 qua USB vào máy tính
+
+2. Arduino IDE → Tools:
+   ┌──────────────────────────────────────────────────┐
+   │ Board: ESP32 Dev Module                         │
+   │ Port: COM3 (hoặc COMx - tùy máy)                │
+   │ Upload Speed: 921600                            │
+   │ CPU Frequency: 240MHz                           │
+   │ Flash Frequency: 80MHz                          │
+   │ Flash Mode: DIO                                 │
+   │ Flash Size: 4MB                                 │
+   │ Partition Scheme: Default 4MB with spiffs       │
+   └──────────────────────────────────────────────────┘
+
+3. Để tìm COM port:
+   - Windows: Device Manager → COM & LPT Ports
+   - Mac/Linux: ls /dev/tty.* hoặc /dev/ttyUSB*
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 8: UPLOAD CODE
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Sketch → Upload (hoặc Ctrl+U)
+
+2. Chờ "Connecting........"
+
+3. Nếu chưa vào chế độ upload:
+   - Nhấn nút BOOT trên ESP32
+   - Giữ nút EN + BOOT 2 giây
+   - Thả BOOT trước
+   - Thả EN sau
+
+4. Chờ "Uploading..." (1-2 phút)
+
+5. Khi xong thấy: "Hard resetting via RTS pin..." ✓
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 9: KIỂM TRA SỐ HIỆU TỪNG BƯỚC
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Tools → Serial Monitor
+
+2. Đổi baud rate thành: 115200
+
+3. Xem output:
+   [WIFI] Connecting to Home_WiFi...
+   .....
+   [WIFI] Connected!
+   [WIFI] IP: 192.168.1.100
+   [WIFI] WebSocket: ws://192.168.1.100:81
+   [WEBSOCKET] Server started on port 81
+   [SYSTEM] Initialization complete!
+
+✓ Nếu thấy "Connected!" → OK!
+✗ Nếu thấy "FAILED!" → Kiểm tra WiFi credentials (Bước 6)
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 10: KẾT NỐI WEB DASHBOARD
+═══════════════════════════════════════════════════════════════════════════════
+
+1. Mở trình duyệt: http://localhost:3000
+
+2. Tìm phần "Connection Form"
+
+3. Nhập WebSocket URL:
+   ws://192.168.1.100:81
+   
+   (Thay 192.168.1.100 = IP từ Serial Monitor ở Bước 9)
+
+4. Click "Connect"
+
+5. Chờ thấy status "Connected" ✓
+
+═══════════════════════════════════════════════════════════════════════════════
+BƯỚC 11: ĐIỀU KHIỂN SERVO
+═══════════════════════════════════════════════════════════════════════════════
+
+Cách 1: Kéo Slider
+  - Kéo slider từ 0 đến 90 độ
+  - Servo sẽ quay từ từ
+
+Cách 2: Button nhanh
+  - "Deploy (90°)" → Servo quay 90 độ (mở anten)
+  - "Retract (0°)" → Servo quay 0 độ (đóng anten)
+
+Cách 3: Serial Monitor (Test)
+  - Gửi: CMD:ANTENNA:DEPLOY:90
+  - Gửi: CMD:ANTENNA:RETRACT:0
+
+═══════════════════════════════════════════════════════════════════════════════
+KHẮC PHỤC SỰ CỐ
+═══════════════════════════════════════════════════════════════════════════════
+
+❌ Lỗi: "WiFi FAILED"
+✓ Cách fix:
+  1. Kiểm tra tên WiFi (có dấu cách, ký tự đặc biệt?)
+  2. Kiểm tra mật khẩu (đúng không? Phân biệt hoa thường)
+  3. WiFi có cách ESP32 < 10m?
+  4. Upload lại code với WiFi mới
+
+❌ Lỗi: "Upload timeout"
+✓ Cách fix:
+  1. Kiểm tra COM port (đúng không?)
+  2. Nhấn BOOT + EN như Bước 8
+  3. Cài driver: CH340 driver (nếu cần)
+
+❌ Lỗi: "WebSocket connect refused"
+✓ Cách fix:
+  1. Kiểm tra IP (xem Serial Monitor)
+  2. Kiểm tra ESP32 có online không (ping IP)
+  3. Upload lại code
+
+❌ Servo không quay
+✓ Cách fix:
+  1. Kiểm tra GPIO 13 có kết nối không?
+  2. Kiểm tra servo có điện không? (LED sáng?)
+  3. Thử SET:45 để test trước
+
+═══════════════════════════════════════════════════════════════════════════════
+HOÀN TẤT!
+═══════════════════════════════════════════════════════════════════════════════
+
+Bây giờ bạn có:
+✓ Web Dashboard (http://localhost:3000)
+✓ ESP32 WebSocket Server (ws://IP:81)
+✓ Servo SG90 được điều khiển từ web
+
+Hệ thống CubeSat GCS đã sẵn sàng!
+
+═══════════════════════════════════════════════════════════════════════════════
